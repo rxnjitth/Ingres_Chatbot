@@ -1,0 +1,7 @@
+streamlit
+pandas
+openpyxl
+plotly
+deep_translator
+scikit-learn
+numpy
