@@ -9,16 +9,20 @@ from deep_translator import GoogleTranslator
 
 import os
 
-# Page configuration
-st.set_page_config(
-    page_title="INGRES Virtual Assistant",
-    page_icon="🌊",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+# Check if running in Streamlit context
+try:
+    from streamlit.runtime.scriptrunner import get_script_run_ctx
+    if get_script_run_ctx() is not None:
+        # Page configuration
+        st.set_page_config(
+            page_title="INGRES Virtual Assistant",
+            page_icon="🌊",
+            layout="wide",
+            initial_sidebar_state="expanded"
+        )
 
-# Custom CSS
-st.markdown("""
+        # Custom CSS
+        st.markdown("""
 <style>
     .main-header {
         font-size: 2.5rem;
@@ -108,6 +112,8 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
+except (ImportError, AttributeError):
+    pass
 
 # Load data
 @st.cache_data

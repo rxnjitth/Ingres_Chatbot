@@ -11,13 +11,19 @@ from anthropic import Anthropic
 import os
 import json
 
-# Page configuration
-st.set_page_config(
-    page_title="INGRES Virtual Assistant",
-    page_icon="🌊",
-    layout="wide",
-    initial_sidebar_state="expanded"
-)
+# Check if running in Streamlit context
+try:
+    from streamlit.runtime.scriptrunner import get_script_run_ctx
+    if get_script_run_ctx() is not None:
+        # Page configuration
+        st.set_page_config(
+            page_title="INGRES Virtual Assistant",
+            page_icon="🌊",
+            layout="wide",
+            initial_sidebar_state="expanded"
+        )
+except (ImportError, AttributeError):
+    pass
 
 # Initialize Anthropic client
 @st.cache_resource
