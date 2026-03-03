@@ -193,7 +193,7 @@ def detect_language(text):
     except:
         return 'en'
 
-def generate_llm_response(user_query, data_context, model="llama3.2", language='en'):
+def generate_llm_response(user_query, data_context, model="llama3.2:1b", language='en'):
     """Generate natural language response using Ollama LLM"""
     try:
         # Language-specific instructions
@@ -235,6 +235,8 @@ Response:"""
             options={
                 'temperature': 0.3,  # Lower temperature for more focused responses
                 'top_p': 0.9,
+                'num_predict': 300,  # Cap response length for faster generation
+                'num_ctx': 2048,  # Smaller context window = faster processing
             }
         )
         
@@ -275,6 +277,55 @@ def query_database(user_query, df, predictor=None):
     # Extract district name first (will be useful for all queries)
     districts = df['District_Name'].tolist()
     found_district = None
+    
+    # Common abbreviations and aliases for Tamil Nadu districts
+    district_aliases = {
+        'cbe': 'COIMBATORE', 'kovai': 'COIMBATORE', 'coimbatore': 'COIMBATORE',
+        'chennai': 'CHENNAI', 'mds': 'CHENNAI', 'madras': 'CHENNAI',
+        'mdu': 'MADURAI', 'madurai': 'MADURAI',
+        'trichy': 'TIRUCHIRAPPALLI', 'tiruchi': 'TIRUCHIRAPPALLI', 'trich': 'TIRUCHIRAPPALLI',
+        'salem': 'SALEM', 'slm': 'SALEM',
+        'erode': 'ERODE', 'erd': 'ERODE',
+        'tiruppur': 'TIRUPPUR', 'tpr': 'TIRUPPUR', 'tirupur': 'TIRUPPUR',
+        'vellore': 'VELLORE', 'vlr': 'VELLORE',
+        'thanjavur': 'THANJAVUR', 'tanjore': 'THANJAVUR', 'tnj': 'THANJAVUR',
+        'dindigul': 'DINDIGUL', 'dgl': 'DINDIGUL',
+        'theni': 'THENI',
+        'karur': 'KARUR', 'krr': 'KARUR',
+        'ariyalur': 'ARIYALUR',
+        'cuddalore': 'CUDDALORE', 'cdlr': 'CUDDALORE',
+        'dharmapuri': 'DHARMAPURI', 'dpi': 'DHARMAPURI',
+        'krishnagiri': 'KRISHNAGIRI', 'kgi': 'KRISHNAGIRI',
+        'namakkal': 'NAMAKKAL', 'nmk': 'NAMAKKAL',
+        'perambalur': 'PERAMBALUR', 'pmb': 'PERAMBALUR',
+        'pudukkottai': 'PUDUKKOTTAI', 'pdk': 'PUDUKKOTTAI',
+        'ramanathapuram': 'RAMANATHAPURAM', 'rmd': 'RAMANATHAPURAM', 'ramnad': 'RAMANATHAPURAM',
+        'sivagangai': 'SIVAGANGAI', 'sivaganga': 'SIVAGANGAI',
+        'tenkasi': 'TENKASI',
+        'tirunelveli': 'TIRUNELVELI', 'tvl': 'TIRUNELVELI', 'nellai': 'TIRUNELVELI',
+        'thoothukudi': 'THOOTHUKUDI', 'tuticorin': 'THOOTHUKUDI', 'tuti': 'THOOTHUKUDI',
+        'tiruvallur': 'TIRUVALLUR', 'tlr': 'TIRUVALLUR',
+        'tiruvannamalai': 'TIRUVANNAMALAI', 'tvm': 'TIRUVANNAMALAI',
+        'villupuram': 'VILLUPURAM', 'vlpm': 'VILLUPURAM',
+        'virudhunagar': 'VIRUDHUNAGAR', 'vnr': 'VIRUDHUNAGAR',
+        'kancheepuram': 'KANCHEEPURAM', 'kanchi': 'KANCHEEPURAM',
+        'chengalpattu': 'CHENGALPATTU', 'cgpt': 'CHENGALPATTU',
+        'kallakurichi': 'KALLAKURICHCHI', 'kallakurichchi': 'KALLAKURICHCHI',
+        'mayiladuthurai': 'MAYILADUTHURAI', 'mayuram': 'MAYILADUTHURAI',
+        'nagapattinam': 'NAGAPATTINAM', 'ngp': 'NAGAPATTINAM',
+        'thiruvarur': 'THIRUVARUR', 'tvr': 'THIRUVARUR',
+        'ranipet': 'RANIPET',
+        'tirupathur': 'TIRUPATHUR',
+        'nilgiris': 'THE NILGIRIS', 'ooty': 'THE NILGIRIS', 'nilgiri': 'THE NILGIRIS',
+        'kanyakumari': 'KANNIYAKUMARI', 'kanniyakumari': 'KANNIYAKUMARI', 'kk': 'KANNIYAKUMARI',
+    }
+    
+    # Check abbreviations/aliases first
+    for word in user_query_lower.split():
+        word_clean = word.strip('?,.')
+        if word_clean in district_aliases:
+            found_district = district_aliases[word_clean]
+            break
     
     # Collect all potential matches with their match quality scores
     potential_matches = []
